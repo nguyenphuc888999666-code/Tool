@@ -1,0 +1,120 @@
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local Backpack = Player:WaitForChild("Backpack")
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local RunService = game:GetService("RunService")
+
+local Tool = Instance.new("Tool")
+Tool.Name = "Phúc ez"
+Tool.RequiresHandle = false
+Tool.Parent = Backpack
+
+local gui
+local sound
+local playing = false
+
+local function openGui()
+	if gui then gui:Destroy() end
+
+	gui = Instance.new("ScreenGui")
+	gui.Name = "Phúc_ez_GUI"
+	gui.ResetOnSpawn = false
+	gui.Parent = PlayerGui
+
+	local frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.fromScale(0.55, 0.4)
+	frame.Position = UDim2.fromScale(0.225, 0.3)
+	frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.Draggable = true
+
+	local stroke = Instance.new("UIStroke", frame)
+	stroke.Thickness = 3
+
+	local title = Instance.new("TextLabel", frame)
+	title.Size = UDim2.fromScale(1, 0.2)
+	title.BackgroundTransparency = 1
+	title.Text = "Phúc ez"
+	title.TextScaled = true
+	title.Font = Enum.Font.GothamBold
+	title.TextColor3 = Color3.new(1,1,1)
+
+	local close = Instance.new("TextButton", frame)
+	close.Size = UDim2.fromScale(0.12, 0.2)
+	close.Position = UDim2.fromScale(0.88, 0)
+	close.Text = "X"
+	close.TextScaled = true
+	close.Font = Enum.Font.GothamBold
+	close.BackgroundColor3 = Color3.fromRGB(120,0,0)
+	close.TextColor3 = Color3.new(1,1,1)
+
+	local box = Instance.new("TextBox", frame)
+	box.Size = UDim2.fromScale(0.9, 0.18)
+	box.Position = UDim2.fromScale(0.05, 0.25)
+	box.PlaceholderText = "Nhập ID nhạc"
+	box.Text = ""
+	box.TextScaled = true
+	box.Font = Enum.Font.Gotham
+	box.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	box.TextColor3 = Color3.new(1,1,1)
+
+	local onBtn = Instance.new("TextButton", frame)
+	onBtn.Size = UDim2.fromScale(0.42, 0.2)
+	onBtn.Position = UDim2.fromScale(0.05, 0.55)
+	onBtn.Text = "BẬT"
+	onBtn.TextScaled = true
+	onBtn.Font = Enum.Font.GothamBold
+	onBtn.BackgroundColor3 = Color3.fromRGB(0,120,0)
+	onBtn.TextColor3 = Color3.new(1,1,1)
+
+	local offBtn = Instance.new("TextButton", frame)
+	offBtn.Size = UDim2.fromScale(0.42, 0.2)
+	offBtn.Position = UDim2.fromScale(0.53, 0.55)
+	offBtn.Text = "TẮT"
+	offBtn.TextScaled = true
+	offBtn.Font = Enum.Font.GothamBold
+	offBtn.BackgroundColor3 = Color3.fromRGB(120,0,0)
+	offBtn.TextColor3 = Color3.new(1,1,1)
+
+	if not sound then
+		sound = Instance.new("Sound")
+		sound.Looped = true
+		sound.Volume = 2
+		sound.Parent = PlayerGui
+	end
+
+	onBtn.MouseButton1Click:Connect(function()
+		local id = tonumber(box.Text)
+		if id then
+			sound.SoundId = "rbxassetid://"..id
+			sound:Play()
+			playing = true
+		end
+	end)
+
+	offBtn.MouseButton1Click:Connect(function()
+		if sound then sound:Stop() end
+		playing = false
+	end)
+
+	close.MouseButton1Click:Connect(function()
+		if sound then sound:Stop() end
+		playing = false
+		gui:Destroy()
+	end)
+
+	local t = 0
+	RunService.RenderStepped:Connect(function(dt)
+		if stroke.Parent then
+			t += dt
+			stroke.Color = Color3.fromHSV((t*0.25)%1,1,1)
+		end
+	end)
+end
+
+Tool.Equipped:Connect(openGui)
+
+Tool.Unequipped:Connect(function()
+	if gui then gui:Destroy() end
+end)
